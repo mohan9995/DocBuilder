@@ -585,8 +585,11 @@ async function runPrerender() {
     // Inject structured data right before </head>
     html = html.replace('</head>', `    ${structuredData}\n  </head>`);
 
-    // Inject prerendered semantic content inside <div id="root"> (visually hidden during JS hydration, readable by crawlers)
-    html = html.replace('<div id="root"></div>', `<div id="root"><div class="sr-only">${semanticContent}</div></div>`);
+    // Inject prerendered semantic content inside <div id="root"> (visually hidden immediately via inline styles before CSS loads, readable by crawlers)
+    html = html.replace(
+      '<div id="root"></div>',
+      `<div id="root"><div style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">${semanticContent}</div></div>`
+    );
 
     if (route.path === '/') {
       fs.writeFileSync(indexPath, html, 'utf-8');
