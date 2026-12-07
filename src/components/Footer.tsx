@@ -126,18 +126,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                   Contact & Inquiries
                 </a>
               </li>
-              <li className="pt-2">
-                <a
-                  href="https://github.com/mohan9995/DocBuilder"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition-colors"
-                >
-                  <Github className="w-3.5 h-3.5" />
-                  <span>GitHub Repository</span>
-                  <ExternalLink className="w-2.5 h-2.5 opacity-60" />
-                </a>
-              </li>
             </ul>
           </div>
         </div>
