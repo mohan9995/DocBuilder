@@ -30,6 +30,7 @@ import { bakePdfAnnotations } from '../../services/pdfConverter';
 import { loadImage } from '../../services/imageConverter';
 import { saveFileNatively } from '../../services/nativeShare';
 import { sounds } from '../../services/soundService';
+import { incrementDocumentCount } from '../../services/counterService';
 
 // Ensure PDF.js uses public static worker
 if (typeof window !== 'undefined') {
@@ -515,6 +516,7 @@ export const DocStudio: React.FC<DocStudioProps> = ({ initialFile }) => {
       });
 
       await saveFileNatively(blob, fileName);
+      incrementDocumentCount();
       setExportSuccess(true);
       sounds.playSuccess();
       setTimeout(() => setExportSuccess(false), 4000);

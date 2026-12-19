@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { mergePdfs, splitPdf } from '../services/pdfConverter';
 import { saveFileNatively } from '../services/nativeShare';
+import { incrementDocumentCount } from '../services/counterService';
 import { generatePdfThumbnails, PageThumbnail } from '../services/pdfPreviewService';
 import { DocumentPreviewModal } from './DocumentPreviewModal';
 import {
@@ -262,6 +263,7 @@ export const PdfStudioTab: React.FC<PdfStudioTabProps> = ({ defaultSubTab = 'mer
     try {
       const { blob, fileName } = await mergePdfs(mergeFiles);
       await saveFileNatively(blob, fileName);
+      incrementDocumentCount();
       setMergeSuccess(true);
       sounds.playSuccess();
       setTimeout(() => setMergeSuccess(false), 4000);
@@ -288,6 +290,7 @@ export const PdfStudioTab: React.FC<PdfStudioTabProps> = ({ defaultSubTab = 'mer
     try {
       const { blob, fileName } = await splitPdf(splitFile, pagesToExtract);
       await saveFileNatively(blob, fileName);
+      incrementDocumentCount();
       setSplitSuccess(true);
       sounds.playSuccess();
       setTimeout(() => setSplitSuccess(false), 4000);

@@ -13,8 +13,8 @@ interface FloatingHeaderProps {
   setTheme: (t: ThemePreset) => void;
   soundEnabled: boolean;
   setSoundEnabled: (val: boolean) => void;
-  activeView: 'dial' | 'doc-studio' | 'pdf-studio';
-  setActiveView: (view: 'dial' | 'doc-studio' | 'pdf-studio') => void;
+  activeView: 'dial' | 'doc-studio' | 'pdf-studio' | 'video-studio';
+  setActiveView: (view: 'dial' | 'doc-studio' | 'pdf-studio' | 'video-studio') => void;
   onOpenSettings: () => void;
 }
 
@@ -89,6 +89,17 @@ export const FloatingHeader: React.FC<FloatingHeaderProps> = ({
           >
             <span className="hidden sm:inline">Merge PDFs</span>
             <span className="sm:hidden">Merge</span>
+          </button>
+          <button
+            onClick={() => setActiveView('video-studio')}
+            className={`px-2 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap ${
+              activeView === 'video-studio'
+                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-sm'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <span className="hidden sm:inline">Video Studio</span>
+            <span className="sm:hidden">Video</span>
           </button>
         </div>
 

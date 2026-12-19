@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { BentoComparisonStage } from './components/BentoStudio/BentoComparisonStage';
 import { BentoFormatMatrix } from './components/BentoStudio/BentoFormatMatrix';
 import { BentoControlsTile } from './components/BentoStudio/BentoControlsTile';
@@ -15,12 +15,18 @@ import { PrivacyArchitectureSection } from './components/PrivacyArchitectureSect
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { LegalModal, LegalModalType } from './components/LegalModal';
+import { StatsCounter } from './components/StatsCounter';
 import { ROUTES_DATA } from './seo/routesData';
 import { FileItem, TargetFormat, ConversionOptions } from './types';
 import { executeConversion, detectFormat } from './services/conversionEngine';
 import { convertImage } from './services/imageConverter';
 import { downloadAllAsZip } from './services/zipService';
 import { sounds } from './services/soundService';
+import { incrementDocumentCount } from './services/counterService';
+
+const VideoStudio = lazy(() =>
+  import('./components/VideoStudio/VideoStudio').then((m) => ({ default: m.VideoStudio }))
+);
 
 const INITIAL_OPTIONS: ConversionOptions = {
   quality: 0.85,
@@ -42,7 +48,7 @@ export function App() {
     return 'aurora'; // Default to sleek Cosmic Aurora for Concept B
   });
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [activeView, setActiveView] = useState<'dial' | 'doc-studio' | 'pdf-studio'>('dial');
+  const [activeView, setActiveView] = useState<'dial' | 'doc-studio' | 'pdf-studio' | 'video-studio'>('dial');
   const [items, setItems] = useState<FileItem[]>([]);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [targetFormat, setTargetFormat] = useState<TargetFormat>('webp');
@@ -98,11 +104,12 @@ export function App() {
     }
   };
 
-  const handleHeaderViewChange = (view: 'dial' | 'doc-studio' | 'pdf-studio') => {
+  const handleHeaderViewChange = (view: 'dial' | 'doc-studio' | 'pdf-studio' | 'video-studio') => {
     setActiveView(view);
     let targetPath = '/';
     if (view === 'doc-studio') targetPath = '/pdf-editor';
     else if (view === 'pdf-studio') targetPath = '/merge-pdf';
+    else if (view === 'video-studio') targetPath = '/';
     if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
       setCurrentPath(targetPath);
@@ -269,6 +276,7 @@ export function App() {
       );
 
       setPreviewUrl(resultUrl);
+      incrementDocumentCount();
       sounds.playSuccess();
     } catch (err: any) {
       setItems((prev) =>
@@ -324,6 +332,7 @@ export function App() {
               : i
           )
         );
+        incrementDocumentCount();
       } catch (e: any) {
         setItems((prev) =>
           prev.map((i) =>
@@ -439,11 +448,26 @@ export function App() {
           <div className="w-full max-w-4xl mx-auto animate-in fade-in duration-300">
             <DocStudio initialFile={activeItem?.file || null} />
           </div>
+        ) : activeView === 'video-studio' ? (
+          <div className="w-full max-w-5xl mx-auto animate-in fade-in duration-300">
+            <Suspense
+              fallback={
+                <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-10 text-center text-slate-300 text-sm">
+                  Loading Video Studio...
+                </div>
+              }
+            >
+              <VideoStudio />
+            </Suspense>
+          </div>
         ) : (
           <div className="w-full max-w-3xl mx-auto animate-in fade-in duration-300">
             <PdfStudioTab defaultSubTab={pdfSubTab} />
           </div>
         )}
+
+        {/* Site Visitor & Document Stats Counter */}
+        <StatsCounter />
 
         {/* Popular Document Tools */}
         <PopularToolsSection onSelectTool={navigateToRoute} />
