@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Heart, Github, ExternalLink } from 'lucide-react';
+import { ShieldCheck, Heart } from 'lucide-react';
 import { sounds } from '../services/soundService';
 
 interface FooterProps {
@@ -16,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   };
 
   return (
-    <footer className="w-full mt-14 sm:mt-20 border-t border-slate-800/80 bg-slate-950/80 backdrop-blur-xl pt-10 pb-28 sm:pb-16 text-slate-400">
+    <footer className="relative z-10 w-full mt-14 sm:mt-20 border-t border-slate-800/80 bg-slate-950/80 backdrop-blur-xl pt-10 pb-28 sm:pb-16 text-slate-400">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
           {/* Col 1: Brand & Ethos */}

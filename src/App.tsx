@@ -32,7 +32,15 @@ const INITIAL_OPTIONS: ConversionOptions = {
 };
 
 export function App() {
-  const [theme, setTheme] = useState<ThemePreset>('aurora'); // Default to sleek Cosmic Aurora for Concept B
+  const [theme, setTheme] = useState<ThemePreset>(() => {
+    try {
+      const saved = localStorage.getItem('docbuilder_theme') as ThemePreset | null;
+      if (saved && ['tangerine', 'aurora', 'midnight', 'frost'].includes(saved)) {
+        return saved;
+      }
+    } catch {}
+    return 'aurora'; // Default to sleek Cosmic Aurora for Concept B
+  });
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [activeView, setActiveView] = useState<'dial' | 'doc-studio' | 'pdf-studio'>('dial');
   const [items, setItems] = useState<FileItem[]>([]);
@@ -105,11 +113,12 @@ export function App() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const debounceTimerRef = useRef<any>(null);
 
-  // Sync dark class for themes
+  // Sync dark class and persist theme preference
   useEffect(() => {
-    if (theme === 'midnight' || theme === 'aurora') {
-      document.documentElement.classList.add('dark');
-    } else if (theme === 'frost') {
+    try {
+      localStorage.setItem('docbuilder_theme', theme);
+    } catch {}
+    if (theme === 'frost') {
       document.documentElement.classList.remove('dark');
     } else {
       document.documentElement.classList.add('dark');
@@ -362,7 +371,7 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col items-center justify-between overflow-x-hidden font-sans text-slate-100">
+    <div className="relative isolate min-h-screen w-full flex flex-col items-center justify-between overflow-x-hidden font-sans text-slate-900 dark:text-slate-100">
       {/* Dynamic Ambient Fluid Mesh Gradient */}
       <AmbientBackground theme={theme} />
 
